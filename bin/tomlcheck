@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=../lib/tomlcheck.sh
+. "$SCRIPT_DIR/../lib/tomlcheck.sh"
+
+main() {
+  local file
+  while (( $# > 0 )); do
+    case $1 in
+      -h|--help)
+        usage
+        return 0
+        ;;
+      -q|--quiet)
+        TOMLCHECK_QUIET=1
+        shift
+        ;;
+      --)
+        shift
+        break
+        ;;
+      -*)
+        printf 'unknown option: %s\n' "$1" >&2
+        usage >&2
+        return 2
+        ;;
+      *)
+        break
+        ;;
+    esac
+  done
+
+  if (( $# == 0 )); then
+    usage >&2
+    return 2
+  fi
+
+  for file in "$@"; do
+    validate_file "$file"
+  done
+
+  if (( TOMLCHECK_ERRORS > 0 )); then
+    printf '%d problem(s) found\n' "$TOMLCHECK_ERRORS" >&2
+    return 1
+  fi
+
+  printf 'ok: %d file(s)\n' "$#"
+  return 0
+}
+
+main "$@"
