@@ -1,0 +1,20 @@
+# Cron job definitions for a small backup worker.
+[worker]
+name = "nightly-backup"
+schedule = "0 2 * * *"
+enabled = true
+retries = 3
+
+[worker.logging]
+level = "info"
+path = "/var/log/backup.log"
+
+[[jobs]]
+name = "snapshot"
+command = "/usr/local/bin/snapshot --fast"
+timeout_seconds = 900
+
+[[jobs]]
+name = "prune"
+command = "/usr/local/bin/prune --older-than 14d"
+timeout_seconds = 300
